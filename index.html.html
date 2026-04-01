@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HomeCare — Status Report MVP</title>
+
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── Base ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --display:'Segoe UI','SF Pro Display',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --body:'Segoe UI','SF Pro Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --mono:'Cascadia Code','Fira Code','Consolas',monospace;
+
+  --bg:#f0f2f5;
+  --surface:#ffffff;
+  --surface2:#f7f8fa;
+  --border:#e4e7ed;
+  --border2:#d0d5dd;
+
+  --ink:#0d1117;
+  --ink2:#374151;
+  --ink3:#6b7280;
+  --ink4:#9ca3af;
+
+  --g-start:#0d1117;
+  --g-end:#1e293b;
+
+  --green:#16a34a;
+  --green-d:#14532d;
+  --green-l:#dcfce7;
+  --green-m:#22c55e;
+
+  --amber:#d97706;
+  --amber-d:#78350f;
+  --amber-l:#fef9c3;
+  --amber-m:#f59e0b;
+
+  --red:#dc2626;
+  --red-d:#7f1d1d;
+  --red-l:#fee2e2;
+  --red-m:#ef4444;
+
+  --blue:#2563eb;
+  --blue-d:#1e3a8a;
+  --blue-l:#dbeafe;
+  --blue-m:#3b82f6;
+
+  --orange:#ea580c;
+  --orange-l:#ffedd5;
+
+  --violet:#7c3aed;
+  --violet-l:#ede9fe;
+
+  --r4:4px;--r6:6px;--r8:8px;--r10:10px;--r12:12px;--r16:16px;--r20:20px;--r24:24px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --shadow:0 4px 16px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.04);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.06);
+}
+html{font-size:14px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);min-height:100vh;padding:24px 20px 48px;line-height:1.55}
+.page{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+
+/* ── Animations ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes barGrow{from{width:0!important}to{}}
+@keyframes pulse2{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.4)}70%{box-shadow:0 0 0 8px rgba(234,88,12,0)}}
+@keyframes countUp{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+.fade-up{opacity:0;animation:fadeUp .5s ease forwards}
+.d1{animation-delay:.05s}.d2{animation-delay:.1s}.d3{animation-delay:.15s}
+.d4{animation-delay:.2s}.d5{animation-delay:.25s}.d6{animation-delay:.3s}
+.d7{animation-delay:.35s}.d8{animation-delay:.4s}
+
+/* ── Header ── */
+.hdr{
+  background:linear-gradient(135deg,var(--g-start) 0%,var(--g-end) 100%);
+  border-radius:var(--r24);padding:26px 32px;
+  display:flex;justify-content:space-between;align-items:center;gap:20px;
+  position:relative;overflow:hidden;
+  box-shadow:var(--shadow-lg);
+}
+.hdr-orb{
+  position:absolute;border-radius:50%;pointer-events:none;
+}
+.hdr-orb1{width:300px;height:300px;top:-100px;right:-60px;
+  background:radial-gradient(circle,rgba(124,58,237,.2) 0%,transparent 65%)}
+.hdr-orb2{width:200px;height:200px;bottom:-80px;left:200px;
+  background:radial-gradient(circle,rgba(37,99,235,.15) 0%,transparent 65%)}
+.hdr-orb3{width:150px;height:150px;top:10px;left:-30px;
+  background:radial-gradient(circle,rgba(16,163,74,.1) 0%,transparent 65%)}
+.hdr-left{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.hdr-icon{
+  width:46px;height:46px;border-radius:var(--r12);flex-shrink:0;
+  background:linear-gradient(135deg,#7c3aed,#4f46e5);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(124,58,237,.4);
+}
+.hdr-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hdr-title{font-size:20px;font-weight:800;color:#fff;letter-spacing:-.025em}
+.hdr-sub{font-size:11px;color:#94a3b8;margin-top:4px;line-height:1.4}
+.hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;position:relative;z-index:1}
+.live-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:5px 14px;border-radius:999px;
+  font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  background:rgba(234,88,12,.18);color:#fb923c;border:1px solid rgba(234,88,12,.35);
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#fb923c;animation:pulse2 2s infinite}
+.hdr-deadline{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:var(--r8);padding:8px 14px;
+}
+.hdr-deadline-left{}
+.hdl-label{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;margin-bottom:2px}
+.hdl-date{font-size:12px;font-weight:700;color:#fff}
+.hdr-deadline-sep{width:1px;height:28px;background:rgba(255,255,255,.15)}
+.hdr-deadline-right{text-align:center}
+.hdl-days{font-size:22px;font-weight:800;color:#fb923c;line-height:1}
+.hdl-dsub{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;margin-top:1px}
+
+/* ── KPI Strip ── */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{
+  background:var(--surface);border-radius:var(--r16);padding:18px 20px;
+  border:1px solid var(--border);position:relative;overflow:hidden;
+  box-shadow:var(--shadow-sm);cursor:default;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.kpi:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.kpi-stripe{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r16) var(--r16) 0 0}
+.kpi-icon{
+  width:36px;height:36px;border-radius:var(--r8);
+  display:flex;align-items:center;justify-content:center;margin-bottom:12px;
+}
+.kpi-icon svg{width:18px;height:18px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kpi-label{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.kpi-val{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.kpi-sub{font-size:10px;color:var(--ink3);margin-top:6px}
+.kpi-a .kpi-stripe{background:linear-gradient(90deg,#6366f1,#a78bfa)}
+.kpi-a .kpi-icon{background:var(--violet-l)}.kpi-a .kpi-icon svg{stroke:#7c3aed}
+.kpi-a .kpi-val{color:#7c3aed}
+.kpi-b .kpi-stripe{background:linear-gradient(90deg,#16a34a,#4ade80)}
+.kpi-b .kpi-icon{background:var(--green-l)}.kpi-b .kpi-icon svg{stroke:var(--green)}
+.kpi-b .kpi-val{color:var(--green)}
+.kpi-c .kpi-stripe{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.kpi-c .kpi-icon{background:var(--amber-l)}.kpi-c .kpi-icon svg{stroke:var(--amber)}
+.kpi-c .kpi-val{color:var(--amber)}
+.kpi-d .kpi-stripe{background:linear-gradient(90deg,#6b7280,#d1d5db)}
+.kpi-d .kpi-icon{background:#f3f4f6}.kpi-d .kpi-icon svg{stroke:var(--ink3)}
+.kpi-d .kpi-val{color:var(--ink3)}
+
+/* ── Card ── */
+.card{background:var(--surface);border-radius:var(--r16);padding:20px 22px;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.card-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.card-title{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+.card-title-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.card-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.03em}
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* ── Bullet MVP ── */
+.bullet-card{background:var(--surface);border-radius:var(--r16);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.bc-head{
+  background:linear-gradient(135deg,#0d1117,#1e293b);
+  padding:22px 26px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;
+  position:relative;overflow:hidden;
+}
+.bc-head-orb{position:absolute;width:180px;height:180px;border-radius:50%;top:-60px;right:-30px;background:radial-gradient(circle,rgba(34,197,94,.15) 0%,transparent 65%);pointer-events:none}
+.bc-head-left{position:relative;z-index:1}
+.bc-head-left h3{font-size:15px;font-weight:700;color:#fff;letter-spacing:-.02em}
+.bc-head-left p{font-size:11px;color:#94a3b8;margin-top:3px}
+.bc-head-right{position:relative;z-index:1;text-align:right}
+.bc-big-pct{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.03em;color:#4ade80;animation:countUp .6s .3s ease both}
+.bc-big-sub{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#86efac;margin-top:4px}
+.bc-body{padding:22px 26px}
+.bc-main-wrap{position:relative;padding-top:22px;margin-bottom:10px}
+.bc-tick{position:absolute;top:0;font-size:9px;font-weight:700;color:var(--ink3);transform:translateX(-50%);white-space:nowrap}
+.bc-tick.hi{color:var(--green);font-weight:800}
+.bc-track{height:28px;border-radius:var(--r8);overflow:hidden;background:#f1f5f9;position:relative;box-shadow:inset 0 1px 3px rgba(0,0,0,.06)}
+.bc-zone{position:absolute;top:0;bottom:0}
+.bc-fill{
+  position:absolute;top:4px;bottom:4px;left:0;border-radius:5px;
+  background:linear-gradient(90deg,#14532d,#16a34a,#4ade80);
+  box-shadow:0 2px 8px rgba(22,163,74,.4);
+  animation:barGrow .9s .4s cubic-bezier(.4,0,.2,1) both;
+}
+.bc-fill::after{content:'';position:absolute;top:0;right:0;bottom:0;width:4px;background:rgba(255,255,255,.5);border-radius:0 5px 5px 0}
+.bc-marker{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.25}
+.bc-zlabels{display:flex;margin-top:5px;margin-bottom:20px;font-size:9px}
+.bc-zlabel{flex:1;text-align:center;font-weight:600;padding:0 2px}
+
+/* Sub bullets */
+.sub-bullets{display:flex;flex-direction:column;gap:14px}
+.sb{display:grid;grid-template-columns:140px 1fr 60px;align-items:center;gap:12px}
+.sb-info{}
+.sb-name{font-size:12px;font-weight:600;color:var(--ink)}
+.sb-frac{font-size:10px;color:var(--ink3);margin-top:1px}
+.sb-track{position:relative;height:14px;border-radius:var(--r4);overflow:hidden;background:#f1f5f9}
+.sb-bg{position:absolute;inset:0}
+.sb-bar{position:absolute;top:2px;bottom:2px;left:0;border-radius:3px;animation:barGrow .8s .5s cubic-bezier(.4,0,.2,1) both}
+.sb-pct{font-size:14px;font-weight:800;text-align:right;letter-spacing:-.02em}
+
+.bc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.bc-stat{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r10);padding:12px 14px;text-align:center}
+.bc-stat-v{font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.bc-stat-l{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin-top:4px}
+.bc-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.bc-leg{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--ink3)}
+.bc-leg-sq{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+/* ── MoSCoW ── */
+.moscow-list{display:flex;flex-direction:column;gap:14px}
+.mw-item{}
+.mw-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.mw-name{font-size:11px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:7px}
+.mw-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:999px}
+.mw-frac{font-size:10px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.mw-bar{height:9px;background:#f1f5f9;border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.05)}
+.mw-fill{height:100%;border-radius:999px;animation:barGrow .8s .5s cubic-bezier(.4,0,.2,1) both}
+.mw-note{font-size:10px;color:var(--ink3);margin-top:3px}
+
+/* ── Modules ── */
+.mod-legend{display:flex;gap:10px;margin-bottom:10px}
+.mod-li{display:flex;align-items:center;gap:4px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3)}
+.mod-lisq{width:8px;height:8px;border-radius:2px}
+.mod-list{display:flex;flex-direction:column;gap:7px}
+.mod-row{display:flex;align-items:center;gap:8px;cursor:default}
+.mod-row:hover .mod-name{color:var(--ink)}
+.mod-name{font-size:10px;color:var(--ink2);width:152px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s}
+.mod-bar{flex:1;height:9px;border-radius:999px;overflow:hidden;background:#f1f5f9;display:flex;box-shadow:inset 0 1px 2px rgba(0,0,0,.04)}
+.mod-c{background:var(--green-m);height:100%}
+.mod-a{background:var(--amber-m);height:100%}
+.mod-f{background:#d1d5db;height:100%}
+.mod-pct{width:32px;text-align:right;font-size:10px;font-weight:700;color:var(--ink3)}
+.mod-pct.full{color:var(--green)}
+
+/* ── Risks ── */
+.risk-list{display:flex;flex-direction:column;gap:9px}
+.risk{display:flex;gap:10px;padding:11px 13px;border-radius:var(--r10);border:1px solid transparent;transition:transform .15s,box-shadow .15s}
+.risk:hover{transform:translateX(2px)}
+.risk-crit{background:#fff5f5;border-color:#fca5a5}
+.risk-warn{background:#fffbeb;border-color:#fde68a}
+.risk-sev{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex-shrink:0;margin-top:1px}
+.r-crit{background:var(--red-m);color:#fff}
+.r-warn{background:var(--amber-m);color:#fff}
+.risk-rf{font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);margin-bottom:2px}
+.risk-txt{font-size:11px;color:var(--ink);line-height:1.45}
+.risk-txt code{font-family:var(--mono);font-size:10px;background:rgba(0,0,0,.07);padding:1px 4px;border-radius:3px}
+
+/* ── Decisions ── */
+.dec-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dec-row{display:flex;gap:9px;padding:9px 11px;border-radius:var(--r8);background:var(--surface2);border-left:3px solid var(--blue-m);align-items:flex-start;transition:background .15s}
+.dec-row:hover{background:#eff6ff}
+.dec-rf{font-size:9px;font-weight:700;color:var(--blue);width:54px;flex-shrink:0;padding-top:1px}
+.dec-txt{font-size:11px;color:var(--ink);line-height:1.4}
+
+/* ── In Progress ── */
+.ip-card{background:var(--surface);border-radius:var(--r16);border:1px solid var(--border);box-shadow:var(--shadow-sm);overflow:hidden}
+.ip-top{padding:16px 22px 12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.ip-top-title{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+.ip-top-meta{font-size:10px;color:var(--ink3)}
+
+/* Filter tabs */
+.ip-filters{display:flex;gap:6px;padding:12px 22px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.ip-filter{
+  display:flex;align-items:center;gap:6px;padding:5px 13px;border-radius:999px;
+  font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  border:1px solid transparent;cursor:pointer;transition:all .2s ease;background:transparent;
+  color:var(--ink3);border-color:var(--border);
+}
+.ip-filter:hover{background:var(--surface);border-color:var(--border2)}
+.ip-filter.active{color:var(--ink);background:var(--surface);border-color:var(--border2);box-shadow:var(--shadow-sm)}
+.ip-filter.f-all.active{border-color:var(--ink);color:var(--ink)}
+.ip-filter.f-must.active{border-color:var(--red-m);color:var(--red);background:var(--red-l)}
+.ip-filter.f-should.active{border-color:var(--amber-m);color:var(--amber-d);background:var(--amber-l)}
+.ip-filter.f-could.active{border-color:var(--blue-m);color:var(--blue-d);background:var(--blue-l)}
+.ip-filter-count{font-size:9px;background:rgba(0,0,0,.08);padding:1px 6px;border-radius:999px}
+.ip-filter.active .ip-filter-count{background:rgba(0,0,0,.1)}
+
+/* Deadline banner */
+.dl-banner{margin:12px 22px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fff7ed,#fff3e6);border:1px solid #fed7aa;border-radius:var(--r10);padding:12px 16px}
+.dl-icon{width:38px;height:38px;border-radius:var(--r8);background:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(234,88,12,.35)}
+.dl-icon svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dl-main{flex:1}
+.dl-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#c2410c;margin-bottom:2px}
+.dl-date{font-size:13px;font-weight:800;color:#9a3412;letter-spacing:-.01em}
+.dl-right{text-align:right}
+.dl-days{font-size:30px;font-weight:800;color:var(--orange);line-height:1;letter-spacing:-.04em}
+.dl-dsub{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#c2410c;margin-top:1px}
+
+/* Priority columns */
+.ip-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:12px 22px 20px}
+.ip-col{padding:0 6px}
+.ip-col:not(:last-child){border-right:1px solid var(--border)}
+.pg-hdr{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:var(--r6);margin-bottom:8px}
+.pg-badge{font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:var(--r4)}
+.pg-count{font-size:10px;color:var(--ink3)}
+.pg-must .pg-hdr{background:var(--red-l)}
+.pg-must .pg-badge{background:#fecaca;color:var(--red-d)}
+.pg-should .pg-hdr{background:var(--amber-l)}
+.pg-should .pg-badge{background:#fde68a;color:var(--amber-d)}
+.pg-could .pg-hdr{background:var(--blue-l)}
+.pg-could .pg-badge{background:#bfdbfe;color:var(--blue-d)}
+.ip-list{display:flex;flex-direction:column;gap:5px}
+.ip-item{
+  display:flex;flex-direction:column;gap:5px;padding:9px 11px;
+  border-radius:var(--r8);background:var(--surface2);border:1px solid var(--border);
+  cursor:default;transition:all .15s;
+}
+.ip-item:hover{background:var(--surface);box-shadow:var(--shadow-sm);transform:translateX(2px)}
+.ip-item.hidden{display:none}
+.ip-item-top{display:flex;align-items:center;gap:7px}
+.ip-rf{font-size:9px;font-weight:700;color:var(--ink3);font-variant-numeric:tabular-nums;flex-shrink:0}
+.ip-mod-tag{font-size:9px;padding:1px 6px;border-radius:3px;font-weight:600;flex-shrink:0;white-space:nowrap}
+.ip-desc{font-size:11px;color:var(--ink);line-height:1.3;flex:1}
+.ip-item-bot{display:flex;justify-content:flex-end}
+.ip-tag{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:999px}
+
+.t-ok{background:var(--green-l);color:var(--green-d)}
+.t-par{background:var(--amber-l);color:var(--amber-d)}
+.t-pend{background:#ffedd5;color:#9a3412}
+.t-crit{background:var(--red-l);color:var(--red-d)}
+.t-out{background:#f3f4f6;color:#4b5563}
+
+.mod-must{background:#fecaca;color:var(--red-d)}
+.mod-should{background:#fde68a;color:var(--amber-d)}
+.mod-could{background:#bfdbfe;color:var(--blue-d)}
+
+/* ── Future ── */
+.fut-card{background:var(--surface);border-radius:var(--r16);border:1px solid var(--border);box-shadow:var(--shadow-sm);overflow:hidden}
+.fut-top{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.fut-note{margin:12px 22px;font-size:10px;color:var(--ink3);background:var(--surface2);border:1px solid var(--border);border-radius:var(--r8);padding:10px 13px;line-height:1.6}
+.fut-decided{margin:0 22px 10px;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--r8);background:#f8fafc;border:1px dashed var(--border2)}
+.fut-subhd{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:0 22px 7px}
+.fut-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0 22px 20px}
+.fut-row{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:var(--r8);border:1px solid var(--border);background:var(--surface2);transition:all .15s;cursor:default}
+.fut-row:hover{background:var(--surface);box-shadow:var(--shadow-sm)}
+.fut-rf{font-size:9px;font-weight:700;color:var(--ink3);width:52px;flex-shrink:0}
+.fut-t{font-size:9px;padding:1px 6px;border-radius:3px;background:#f3f4f6;color:var(--ink3);font-weight:600;flex-shrink:0;margin-top:1px;white-space:nowrap}
+.fut-d{font-size:11px;color:var(--ink2);flex:1;line-height:1.3}
+.fut-v{font-size:9px;font-weight:700;color:var(--ink4);flex-shrink:0;align-self:center;white-space:nowrap;background:#f3f4f6;padding:1px 6px;border-radius:3px}
+
+/* ── Tooltip ── */
+.tooltip{position:relative}
+.tooltip:hover .tt{display:block}
+.tt{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:10px;padding:5px 10px;border-radius:var(--r6);white-space:nowrap;pointer-events:none;z-index:100;box-shadow:var(--shadow)}
+.tt::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--ink)}
+
+/* ── 2-col ── */
+.col2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.col-wide{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+
+/* ── Print ── */
+@media print{
+  body{background:#fff;padding:0}
+  .kpi:hover,.ip-item:hover,.risk:hover,.fut-row:hover{transform:none;box-shadow:none}
+  .ip-filter{display:none}
+  .ip-item.hidden{display:flex}
+  .hdr-orb,.bc-head-orb{display:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ── HEADER ── -->
+<header class="hdr fade-up">
+  <div class="hdr-orb hdr-orb1"></div>
+  <div class="hdr-orb hdr-orb2"></div>
+  <div class="hdr-orb hdr-orb3"></div>
+  <div class="hdr-left">
+    <div class="hdr-icon">
+      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    </div>
+    <div>
+      <div class="hdr-title">HomeCare — Status Report MVP</div>
+      <div class="hdr-sub">Reunião 30/03/2026 &nbsp;·&nbsp; RF_HomeCare_v3 &nbsp;·&nbsp; 101 Requisitos Funcionais &nbsp;·&nbsp; 14 Módulos &nbsp;·&nbsp; Atualizado em 01/04/2026</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="live-badge"><span class="live-dot"></span>Em Desenvolvimento</div>
+    <div class="hdr-deadline">
+      <div class="hdr-deadline-left">
+        <div class="hdl-label">Prazo dos pendentes</div>
+        <div class="hdl-date">15 de abril de 2026</div>
+      </div>
+      <div class="hdr-deadline-sep"></div>
+      <div class="hdr-deadline-right">
+        <div class="hdl-days" id="hdlDays">14</div>
+        <div class="hdl-dsub">dias</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── KPIs ── -->
+<div class="kpis">
+  <div class="kpi kpi-a fade-up d1">
+    <div class="kpi-stripe"></div>
+    <div class="kpi-icon">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <div class="kpi-label">Escopo MVP</div>
+    <div class="kpi-val">89</div>
+    <div class="kpi-sub">Must + Should + Could Have</div>
+  </div>
+  <div class="kpi kpi-b fade-up d2">
+    <div class="kpi-stripe"></div>
+    <div class="kpi-icon">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="kpi-label">Concluídos</div>
+    <div class="kpi-val">74</div>
+    <div class="kpi-sub">73,3% do total geral (101)</div>
+  </div>
+  <div class="kpi kpi-c fade-up d3">
+    <div class="kpi-stripe"></div>
+    <div class="kpi-icon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </div>
+    <div class="kpi-label">Em andamento</div>
+    <div class="kpi-val">16</div>
+    <div class="kpi-sub">Prazo: 15/04/2026</div>
+  </div>
+  <div class="kpi kpi-d fade-up d4">
+    <div class="kpi-stripe"></div>
+    <div class="kpi-icon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+    </div>
+    <div class="kpi-label">Fora do MVP</div>
+    <div class="kpi-val">12</div>
+    <div class="kpi-sub">Won't Have · backlog v2.0+</div>
+  </div>
+</div>
+
+<!-- ── BULLET + MOSCOW ── -->
+<div class="col-wide fade-up d5">
+
+  <!-- Bullet -->
+  <div class="bullet-card">
+    <div class="bc-head">
+      <div class="bc-head-orb"></div>
+      <div class="bc-head-left">
+        <h3>Progresso geral de entrega — MVP</h3>
+        <p>89 requisitos · Must Have + Should Have + Could Have</p>
+      </div>
+      <div class="bc-head-right">
+        <div class="bc-big-pct">83,1%</div>
+        <div class="bc-big-sub">74 de 89 entregues</div>
+      </div>
+    </div>
+    <div class="bc-body">
+      <div class="bc-main-wrap">
+        <span class="bc-tick" style="left:0">0%</span>
+        <span class="bc-tick hi" style="left:83.1%">▲ 83,1%</span>
+        <span class="bc-tick" style="left:100%">100%</span>
+        <div class="bc-track">
+          <div class="bc-zone" style="left:0;width:60%;background:#dcfce7;opacity:.55"></div>
+          <div class="bc-zone" style="left:60%;width:20%;background:#fef9c3;opacity:.65"></div>
+          <div class="bc-zone" style="left:80%;width:20%;background:#fee2e2;opacity:.65"></div>
+          <div class="bc-fill" style="width:83.1%"></div>
+          <div class="bc-marker" style="left:83.1%"></div>
+        </div>
+        <div class="bc-zlabels">
+          <span class="bc-zlabel" style="width:60%;color:var(--green);text-align:left">✓ Zona segura ≥ 60%</span>
+          <span class="bc-zlabel" style="width:20%;color:var(--amber)">Atenção</span>
+          <span class="bc-zlabel" style="width:20%;color:var(--red);text-align:right">Crítico</span>
+        </div>
+      </div>
+
+      <div class="sub-bullets">
+        <div class="sb">
+          <div class="sb-info">
+            <div class="sb-name">Must Have</div>
+            <div class="sb-frac">58 de 62 concluídos</div>
+          </div>
+          <div class="sb-track">
+            <div class="sb-bg" style="background:linear-gradient(90deg,#dcfce7 65%,#fef9c3 80%,#fee2e2 90%)"></div>
+            <div class="sb-bar" style="width:93.5%;background:linear-gradient(90deg,#14532d,#16a34a,#4ade80)"></div>
+          </div>
+          <span class="sb-pct" style="color:var(--green)">93,5%</span>
+        </div>
+        <div class="sb">
+          <div class="sb-info">
+            <div class="sb-name">Should Have</div>
+            <div class="sb-frac">16 de 24 concluídos</div>
+          </div>
+          <div class="sb-track">
+            <div class="sb-bg" style="background:linear-gradient(90deg,#fef9c3 55%,#fed7aa 70%,#fee2e2 82%)"></div>
+            <div class="sb-bar" style="width:66.7%;background:linear-gradient(90deg,#78350f,#d97706,#fbbf24)"></div>
+          </div>
+          <span class="sb-pct" style="color:var(--amber)">66,7%</span>
+        </div>
+        <div class="sb">
+          <div class="sb-info">
+            <div class="sb-name">Could Have</div>
+            <div class="sb-frac">0 de 3 concluídos</div>
+          </div>
+          <div class="sb-track">
+            <div class="sb-bg" style="background:var(--blue-l)"></div>
+            <div class="sb-bar" style="width:0%;background:linear-gradient(90deg,var(--blue-d),var(--blue-m))"></div>
+          </div>
+          <span class="sb-pct" style="color:var(--ink3)">0%</span>
+        </div>
+      </div>
+
+      <div class="bc-stats">
+        <div class="bc-stat"><div class="bc-stat-v" style="color:var(--green)">74</div><div class="bc-stat-l">Concluídos</div></div>
+        <div class="bc-stat"><div class="bc-stat-v" style="color:var(--amber)">15</div><div class="bc-stat-l">Andamento MVP</div></div>
+        <div class="bc-stat"><div class="bc-stat-v" style="color:var(--orange)" id="statDays">14</div><div class="bc-stat-l">Dias p/ prazo</div></div>
+      </div>
+      <div class="bc-legend">
+        <span class="bc-leg"><span class="bc-leg-sq" style="background:linear-gradient(90deg,#14532d,#4ade80)"></span>Concluído</span>
+        <span class="bc-leg"><span class="bc-leg-sq" style="background:#dcfce7;border:1px solid #d1d5db"></span>Zona segura ≥ 60%</span>
+        <span class="bc-leg"><span class="bc-leg-sq" style="background:#fef9c3;border:1px solid #d1d5db"></span>Atenção ≥ 80%</span>
+        <span class="bc-leg"><span class="bc-leg-sq" style="background:#fee2e2;border:1px solid #d1d5db"></span>Crítico ≥ 90%</span>
+        <span class="bc-leg"><span class="bc-leg-sq" style="background:var(--ink);opacity:.25"></span>Posição atual</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MoSCoW + Modules -->
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title"><span class="card-title-dot" style="background:var(--ink)"></span>Aderência por prioridade (MoSCoW)</div>
+    </div>
+    <div class="moscow-list">
+      <div class="mw-item">
+        <div class="mw-head">
+          <span class="mw-name">Must Have <span class="mw-badge" style="background:var(--green-l);color:var(--green-d)">93,5%</span></span>
+          <span class="mw-frac">58 / 62</span>
+        </div>
+        <div class="mw-bar"><div class="mw-fill" style="width:93.5%;background:linear-gradient(90deg,var(--green-d),var(--green-m))"></div></div>
+        <div class="mw-note">4 itens pendentes · prazo 15/04</div>
+      </div>
+      <div class="mw-item">
+        <div class="mw-head">
+          <span class="mw-name">Should Have <span class="mw-badge" style="background:var(--amber-l);color:var(--amber-d)">66,7%</span></span>
+          <span class="mw-frac">16 / 24</span>
+        </div>
+        <div class="mw-bar"><div class="mw-fill" style="width:66.7%;background:linear-gradient(90deg,var(--amber-d),var(--amber-m))"></div></div>
+        <div class="mw-note">8 itens em aberto · maior volume pendente</div>
+      </div>
+      <div class="mw-item">
+        <div class="mw-head">
+          <span class="mw-name">Could Have <span class="mw-badge" style="background:var(--blue-l);color:var(--blue-d)">0%</span></span>
+          <span class="mw-frac">0 / 3</span>
+        </div>
+        <div class="mw-bar"><div class="mw-fill" style="width:0%;background:linear-gradient(90deg,var(--blue-d),var(--blue-m))"></div></div>
+        <div class="mw-note">2 itens fora do MVP · baixa prioridade</div>
+      </div>
+      <div class="mw-item">
+        <div class="mw-head">
+          <span class="mw-name" style="color:var(--ink3)">Won't Have <span class="mw-badge" style="background:#f3f4f6;color:var(--ink3)">Fora MVP</span></span>
+          <span class="mw-frac">— / 12</span>
+        </div>
+        <div class="mw-bar"><div class="mw-fill" style="width:100%;background:#d1d5db"></div></div>
+        <div class="mw-note">11 futuros + RF-10.05 decidido em reunião</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="card-hd" style="margin-bottom:10px">
+      <div class="card-title"><span class="card-title-dot" style="background:var(--green-m)"></span>Status por módulo</div>
+    </div>
+    <div class="mod-legend">
+      <span class="mod-li"><span class="mod-lisq" style="background:var(--green-m)"></span>Concluído</span>
+      <span class="mod-li"><span class="mod-lisq" style="background:var(--amber-m)"></span>Em andamento</span>
+      <span class="mod-li"><span class="mod-lisq" style="background:#d1d5db"></span>Futuro</span>
+    </div>
+    <div class="mod-list" id="modGrid"></div>
+  </div>
+</div>
+
+<!-- ── RISKS + DECISIONS ── -->
+<div class="col2 fade-up d6">
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title"><span class="card-title-dot" style="background:var(--red-m)"></span>Riscos e pontos de atenção</div>
+      <span class="card-badge" style="background:var(--red-l);color:var(--red-d)">2 Críticos · 4 Alertas</span>
+    </div>
+    <div class="risk-list">
+      <div class="risk risk-crit">
+        <div class="risk-sev r-crit">C</div>
+        <div><div class="risk-rf">RF-11.01 · Segurança · Crítico</div>
+        <div class="risk-txt">JWT_SECRET fraco hardcoded (<code>homecare_secret_key_2024</code>). Substituir antes de qualquer acesso em produção.</div></div>
+      </div>
+      <div class="risk risk-crit">
+        <div class="risk-sev r-crit">C</div>
+        <div><div class="risk-rf">RF-11.06 · Segurança · Crítico</div>
+        <div class="risk-txt">Dados sensíveis (CPF, prontuário) em texto puro no MongoDB. Sem criptografia em repouso.</div></div>
+      </div>
+      <div class="risk risk-warn">
+        <div class="risk-sev r-warn">!</div>
+        <div><div class="risk-rf">RF-11.03 · Segurança</div>
+        <div class="risk-txt">Firebase apiKey hardcoded no frontend. Migração para secrets K8s prevista na subida da infra.</div></div>
+      </div>
+      <div class="risk risk-warn">
+        <div class="risk-sev r-warn">!</div>
+        <div><div class="risk-rf">RF-08.05 / RF-08.06 · Histórico Clínico</div>
+        <div class="risk-txt">Observações clínicas e compartilhamento: frontend pronto, backend não linkado. Lacuna no MVP.</div></div>
+      </div>
+      <div class="risk risk-warn">
+        <div class="risk-sev r-warn">!</div>
+        <div><div class="risk-rf">RF-03.07 / RF-05.06 · Pagamento</div>
+        <div class="risk-txt">Dados bancários cadastrados, mas split payment ao profissional pendente. Repasse inoperante.</div></div>
+      </div>
+      <div class="risk risk-warn">
+        <div class="risk-sev r-warn">!</div>
+        <div><div class="risk-rf">RF-04.07 · Busca</div>
+        <div class="risk-txt">Bug de idempotência ao favoritar profissional — duplicação sem verificar registro existente.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title"><span class="card-title-dot" style="background:var(--blue-m)"></span>Decisões — reunião 30/03/2026</div>
+    </div>
+    <div class="dec-grid" id="decGrid"></div>
+  </div>
+</div>
+
+<!-- ── IN PROGRESS ── -->
+<div class="ip-card fade-up d7">
+  <div class="ip-top">
+    <div class="ip-top-title"><span class="card-title-dot" style="background:var(--amber-m)"></span>Itens em andamento — escopo MVP</div>
+    <div class="ip-top-meta">15 itens · prazo único 15/04/2026</div>
+  </div>
+
+  <!-- Filters -->
+  <div class="ip-filters">
+    <button class="ip-filter f-all active" onclick="filterIP('all',this)">Todos <span class="ip-filter-count">15</span></button>
+    <button class="ip-filter f-must" onclick="filterIP('must',this)">Must Have <span class="ip-filter-count">4</span></button>
+    <button class="ip-filter f-should" onclick="filterIP('should',this)">Should Have <span class="ip-filter-count">8</span></button>
+    <button class="ip-filter f-could" onclick="filterIP('could',this)">Could Have <span class="ip-filter-count">3</span></button>
+    <button class="ip-filter" onclick="filterIP('crit',this)" style="margin-left:auto">Críticos <span class="ip-filter-count" style="background:var(--red-l);color:var(--red-d)">2</span></button>
+  </div>
+
+  <!-- Deadline -->
+  <div class="dl-banner">
+    <div class="dl-icon">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </div>
+    <div class="dl-main">
+      <div class="dl-label">Prazo de entrega dos pendentes</div>
+      <div class="dl-date">15 de abril de 2026 — quarta-feira</div>
+    </div>
+    <div class="dl-right">
+      <div class="dl-days" id="dlDays">14</div>
+      <div class="dl-dsub">dias restantes</div>
+    </div>
+  </div>
+
+  <!-- Priority columns -->
+  <div class="ip-cols">
+    <div class="ip-col pg-must">
+      <div class="pg-hdr"><span class="pg-badge">Must Have</span><span class="pg-count">4 · prioridade máxima</span></div>
+      <div class="ip-list">
+        <div class="ip-item" data-group="must" data-status="ok">
+          <div class="ip-item-top"><span class="ip-rf">RF-02.04</span><span class="ip-mod-tag mod-must">Dashboard</span></div>
+          <div class="ip-desc">Acesso rápido às funcionalidades principais</div>
+          <div class="ip-item-bot"><span class="ip-tag t-ok">Quase pronto</span></div>
+        </div>
+        <div class="ip-item" data-group="must" data-status="crit">
+          <div class="ip-item-top"><span class="ip-rf">RF-11.03</span><span class="ip-mod-tag mod-must">Segurança</span></div>
+          <div class="ip-desc">Proteção de credenciais — apiKey hardcoded</div>
+          <div class="ip-item-bot"><span class="ip-tag t-crit">⚠ Atenção</span></div>
+        </div>
+        <div class="ip-item" data-group="must" data-status="ok">
+          <div class="ip-item-top"><span class="ip-rf">RF-11.04</span><span class="ip-mod-tag mod-must">Segurança</span></div>
+          <div class="ip-desc">Rate limiting nos endpoints críticos</div>
+          <div class="ip-item-bot"><span class="ip-tag t-ok">Quase pronto</span></div>
+        </div>
+        <div class="ip-item" data-group="must" data-status="crit">
+          <div class="ip-item-top"><span class="ip-rf">RF-11.06</span><span class="ip-mod-tag mod-must">Segurança</span></div>
+          <div class="ip-desc">Criptografia de dados sensíveis em repouso</div>
+          <div class="ip-item-bot"><span class="ip-tag t-crit">⚠ Atenção</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ip-col pg-should">
+      <div class="pg-hdr"><span class="pg-badge">Should Have</span><span class="pg-count">8 itens</span></div>
+      <div class="ip-list">
+        <div class="ip-item" data-group="should" data-status="ok">
+          <div class="ip-item-top"><span class="ip-rf">RF-01.09</span><span class="ip-mod-tag mod-should">Autenticação</span></div>
+          <div class="ip-desc">Biometria Face ID / Touch ID</div>
+          <div class="ip-item-bot"><span class="ip-tag t-ok">Quase pronto</span></div>
+        </div>
+        <div class="ip-item" data-group="should" data-status="ok">
+          <div class="ip-item-top"><span class="ip-rf">RF-02.05</span><span class="ip-mod-tag mod-should">Dashboard</span></div>
+          <div class="ip-desc">Completude do perfil (gamificado)</div>
+          <div class="ip-item-bot"><span class="ip-tag t-ok">Quase pronto</span></div>
+        </div>
+        <div class="ip-item" data-group="should" data-status="par">
+          <div class="ip-item-top"><span class="ip-rf">RF-05.08</span><span class="ip-mod-tag mod-should">Agendamento</span></div>
+          <div class="ip-desc">Lembrete de agendamento — falta API disparo</div>
+          <div class="ip-item-bot"><span class="ip-tag t-par">Parcial</span></div>
+        </div>
+        <div class="ip-item" data-group="should" data-status="pend">
+          <div class="ip-item-top"><span class="ip-rf">RF-06.11</span><span class="ip-mod-tag mod-should">Pagamento</span></div>
+          <div class="ip-desc">Nota fiscal (invoice MP como alternativa)</div>
+          <div class="ip-item-bot"><span class="ip-tag t-pend">Pendente</span></div>
+        </div>
+        <div class="ip-item" data-group="should" data-status="par">
+          <div class="ip-item-top"><span class="ip-rf">RF-08.06</span><span class="ip-mod-tag mod-should">Hist. Clínico</span></div>
+          <div class="ip-desc">Compartilhar histórico — backend não impl.</div>
+          <div class="ip-item-bot"><span class="ip-tag t-par">Parcial</span></div>
+        </div>
+        <div class="ip-item" data-group="should" data-status="pend">
+          <div class="ip-item-top"><span class="ip-rf">RF-09.08</span><span class="ip-mod-tag mod-should">Notificações</span></div>
+          <div class="ip-desc">WhatsApp/e-mail — avaliar SendGrid / Evolution</div>
+          <div class="ip-item-bot"><span class="ip-tag t-pend">Pendente</span></div>
+        </div>
+        <div class="ip-item" data-group="should" data-status="ok">
+          <div class="ip-item-top"><span class="ip-rf">RF-12.01</span><span class="ip-mod-tag mod-should">Config.</span></div>
+          <div class="ip-desc">Tema claro / escuro (preferência local)</div>
+          <div class="ip-item-bot"><span class="ip-tag t-ok">Quase pronto</span></div>
+        </div>
+        <div class="ip-item" data-group="should" data-status="ok">
+          <div class="ip-item-top"><span class="ip-rf">RF-12.02</span><span class="ip-mod-tag mod-should">Config.</span></div>
+          <div class="ip-desc">Preferências de notificação</div>
+          <div class="ip-item-bot"><span class="ip-tag t-ok">Quase pronto</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ip-col pg-could">
+      <div class="pg-hdr"><span class="pg-badge">Could Have</span><span class="pg-count">3 · baixa prioridade</span></div>
+      <div class="ip-list">
+        <div class="ip-item" data-group="could" data-status="par">
+          <div class="ip-item-top"><span class="ip-rf">RF-04.06</span><span class="ip-mod-tag mod-could">Busca</span></div>
+          <div class="ip-desc">Visualização em mapa — integração parcial</div>
+          <div class="ip-item-bot"><span class="ip-tag t-par">Parcial</span></div>
+        </div>
+        <div class="ip-item" data-group="could" data-status="out">
+          <div class="ip-item-top"><span class="ip-rf">RF-05.09</span><span class="ip-mod-tag mod-could">Agendamento</span></div>
+          <div class="ip-desc">Teleconsulta — link externo (Meet/Daily.co)</div>
+          <div class="ip-item-bot"><span class="ip-tag t-out">Fora MVP</span></div>
+        </div>
+        <div class="ip-item" data-group="could" data-status="out">
+          <div class="ip-item-top"><span class="ip-rf">RF-12.03</span><span class="ip-mod-tag mod-could">Config.</span></div>
+          <div class="ip-desc">Internacionalização (app apenas PT-BR)</div>
+          <div class="ip-item-bot"><span class="ip-tag t-out">Pós-MVP</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FUTURE ── -->
+<div class="fut-card fade-up d8">
+  <div class="fut-top">
+    <div class="card-title"><span class="card-title-dot" style="background:var(--ink3)"></span>Backlog futuro — fora do escopo MVP</div>
+    <span class="card-badge" style="background:#f3f4f6;color:var(--ink3)">12 itens · Won't Have · v2.0+</span>
+  </div>
+  <div class="fut-note">
+    Itens abaixo estão documentados e deliberadamente excluídos do MVP. RF-10.05 foi decidido em reunião (Amaro + Victor). Módulos Produtos/Marketplace e Funcionalidades Futuras aguardam planejamento de roadmap.
+  </div>
+  <div class="fut-subhd">Decidido fora do MVP em reunião 30/03</div>
+  <div class="fut-decided">
+    <span class="ip-rf" style="font-size:9px;font-weight:700;color:var(--ink3);width:52px;flex-shrink:0">RF-10.05</span>
+    <span class="fut-t">Chatbot</span>
+    <span style="font-size:11px;color:var(--ink2);flex:1">Envio de arquivos no chat</span>
+    <span class="fut-v">Unanime: Amaro + Victor</span>
+  </div>
+  <div class="fut-subhd">Produtos e Marketplace + Funcionalidades Futuras</div>
+  <div class="fut-grid" id="futGrid"></div>
+</div>
+
+</div><!-- /page -->
+
+<script>
+/* ── Days remaining ── */
+(function(){
+  const d=new Date('2026-04-15'),t=new Date('2026-04-01');
+  const n=Math.max(0,Math.round((d-t)/86400000));
+  ['hdlDays','dlDays','statDays'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.textContent = id==='statDays' ? n+' dias' : n;
+  });
+})();
+
+/* ── Modules ── */
+const mods=[
+  {n:'Autenticação e Acesso',  c:8, a:1, f:0},
+  {n:'Dashboard',              c:4, a:2, f:0},
+  {n:'Perfil',                 c:7, a:0, f:0},
+  {n:'Busca de Profissionais', c:6, a:1, f:0},
+  {n:'Agendamento',            c:7, a:2, f:0},
+  {n:'Pagamento',              c:10,a:1, f:0},
+  {n:'Planos e Assinaturas',   c:7, a:0, f:0},
+  {n:'Histórico Clínico',      c:5, a:1, f:0},
+  {n:'Notificações',           c:7, a:1, f:0},
+  {n:'Chatbot e Comunicação',  c:4, a:1, f:0},
+  {n:'Segurança e Conformidade',c:7,a:3, f:0},
+  {n:'Configurações',          c:2, a:3, f:0},
+  {n:'Produtos / Marketplace', c:0, a:0, f:3},
+  {n:'Funcionalidades Futuras',c:0, a:0, f:8},
+];
+const mg=document.getElementById('modGrid');
+mods.forEach(m=>{
+  const t=m.c+m.a+m.f,p=Math.round(m.c/t*100),w=v=>Math.round(v/t*100);
+  const r=document.createElement('div');r.className='mod-row';
+  r.innerHTML=`<span class="mod-name" title="${m.n}">${m.n}</span><div class="mod-bar"><div class="mod-c" style="width:${w(m.c)}%"></div><div class="mod-a" style="width:${w(m.a)}%"></div><div class="mod-f" style="width:${w(m.f)}%"></div></div><span class="mod-pct${p===100?' full':''}">${p}%</span>`;
+  mg.appendChild(r);
+});
+
+/* ── Decisions ── */
+const decs=[
+  {rf:'RF-05.03',t:'Cancelamento: até 24h antes (Victor). Regra atualizada no backend.'},
+  {rf:'RF-05.07',t:'Reagendamento: até 4h antes. Definido em reunião.'},
+  {rf:'RF-05.09',t:'Teleconsulta: link externo (Meet / Daily.co). Fora do MVP.'},
+  {rf:'RF-06.11',t:'Nota fiscal: invoice do MP. Victor verifica com Sabag (contador).'},
+  {rf:'RF-09.08',t:'Disparo externo: avaliar SendGrid ou Evolution API.'},
+  {rf:'RF-10.05',t:'Arquivos no chat: unanimemente fora do MVP.'},
+  {rf:'RF-11.01',t:'JWT_SECRET fraco: substituição ao subir a infra (Amaro).'},
+  {rf:'RF-11.05',t:'Termos LGPD: revisar. Luiz: incluir cláusula de celular online.'},
+  {rf:'RF-11.07',t:'Sentry implementado para logs de auditoria (sugestão João).'},
+  {rf:'RF-08.05',t:'Observações clínicas: só frontend, backend não linkado (Amaro).'},
+];
+const dg=document.getElementById('decGrid');
+decs.forEach(d=>{
+  const r=document.createElement('div');r.className='dec-row';
+  r.innerHTML=`<span class="dec-rf">${d.rf}</span><span class="dec-txt">${d.t}</span>`;
+  dg.appendChild(r);
+});
+
+/* ── Future items ── */
+const futs=[
+  {rf:'RF-13.01',mod:'Marketplace',d:'Catálogo de produtos para idosos',v:'v2.0'},
+  {rf:'RF-13.02',mod:'Marketplace',d:'Compra de produtos no app',v:'v2.0'},
+  {rf:'RF-13.03',mod:'Marketplace',d:'Gestão de estoque pelo fornecedor',v:'v2.0'},
+  {rf:'RF-14.01',mod:'Futuro',d:'Reputação e níveis (Bronze / Prata / Ouro)',v:'v2.0+'},
+  {rf:'RF-14.02',mod:'Futuro',d:'Agenda inteligente com match por IA',v:'v2.0+'},
+  {rf:'RF-14.03',mod:'Futuro',d:'Carteira digital e saque via Pix em 24h',v:'v3.0'},
+  {rf:'RF-14.04',mod:'Futuro',d:'Academia HomeCare+ com trilhas e certificados',v:'v2.0+'},
+  {rf:'RF-14.05',mod:'Futuro',d:'Comunidade interna / mural social',v:'v2.0+'},
+  {rf:'RF-14.06',mod:'Futuro',d:'My Clinic — plantões ágeis',v:'Derivado'},
+  {rf:'RF-14.07',mod:'Futuro',d:'Integração com wearables',v:'2028+'},
+  {rf:'RF-14.08',mod:'Futuro',d:'Fintech integrada para saúde',v:'2028+'},
+];
+const fg=document.getElementById('futGrid');
+futs.forEach(f=>{
+  const r=document.createElement('div');r.className='fut-row';
+  r.innerHTML=`<span class="fut-rf">${f.rf}</span><span class="fut-t">${f.mod}</span><span class="fut-d">${f.d}</span><span class="fut-v">${f.v}</span>`;
+  fg.appendChild(r);
+});
+
+/* ── Filter ── */
+function filterIP(group, btn){
+  document.querySelectorAll('.ip-filter').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.ip-item').forEach(item=>{
+    if(group==='all') item.classList.remove('hidden');
+    else if(group==='crit') item.classList.toggle('hidden', item.dataset.status!=='crit');
+    else item.classList.toggle('hidden', item.dataset.group!==group);
+  });
+}
+window.filterIP = filterIP;
+</script>
+</body>
+</html>
